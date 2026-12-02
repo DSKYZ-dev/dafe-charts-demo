@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DAFE Charts Adaptive Synthetic Information Lab — tune a seeded regime-switching market generator, watch the informational state, and export the same stream as a PDF, HTML, JSON or email report." />
+  <title>DAFE Charts · Adaptive Synthetic Information Lab</title>
+  <script type="module" crossorigin src="./assets/synthetic-CT44hj1F.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/report-kit-Tffxehzd.js">
+  <link rel="stylesheet" crossorigin href="./assets/synthetic-BcaifNRz.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">DS</div>
+      <div class="brand-copy">
+        <div class="brand-name">DAFE CHARTS</div>
+        <div class="brand-sub">Adaptive synthetic information lab</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="chip live">Simulated</span>
+      <span class="chip">No backend</span>
+      <a class="back-link" id="back-link" href="./index.html">← Terminal</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="control-panel" aria-label="Synthetic stream parameters">
+      <div class="control-head">
+        <div>
+          <h2>Parameters</h2>
+          <p>Every control rebuilds the stream</p>
+        </div>
+        <button class="mini-btn" id="reset" type="button" title="Restore every default parameter">Reset</button>
+      </div>
+      <div class="control-body" id="controls"></div>
+    </aside>
+
+    <section class="workspace">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Adaptive information stream · v1</div>
+          <h1>Play the market.<br /><em>Then read what it did.</em></h1>
+          <p>
+            A seeded generator with adaptive drift, volatility and regimes. Tune every input,
+            watch the information state, then export the exact stream as a PDF report — no
+            historical data required.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" id="play" type="button" title="Replay the generated stream">▶ Play</button>
+          <button class="btn" id="step" type="button" title="Advance one bar">Step →</button>
+          <button class="btn" id="randomize" type="button" title="Draw a new seed">🎲 Seed</button>
+        </div>
+      </div>
+
+      <div class="notice">
+        <b>SIMULATED</b>
+        <span>
+          These bars are generated, not historical prices. The report is fully exportable and
+          says the same thing on its face. Positive numbers are a property of this seed, not an edge.
+        </span>
+      </div>
+
+      <div class="metrics" id="metrics" aria-live="polite"></div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-title">
+            <b>Adaptive stream</b>
+            <span id="chart-sub">NQ 5m</span>
+          </div>
+          <div class="regime-pill" id="regime-pill">Range</div>
+        </div>
+        <div id="chart-wrap">
+          <canvas id="chart" aria-label="Synthetic price, adaptive volatility and volume chart"></canvas>
+          <div class="chart-tooltip" id="tooltip"></div>
+        </div>
+        <div class="chart-legend">
+          <span style="color:#2dffb3"><i class="sq"></i>Up bar</span>
+          <span style="color:#ff6b8b"><i class="sq"></i>Down bar</span>
+          <span style="color:#ffd43b"><i></i>Adaptive volatility</span>
+          <span style="color:#7ce8ff"><i></i>Playback cursor</span>
+          <span style="color:rgba(204,223,247,.55)">Background = regime · hover any bar for information state</span>
+          <span style="margin-left:auto;color:rgba(204,223,247,.38)" id="playhead-label"></span>
+        </div>
+      </div>
+
+      <div class="info-strip" id="info-strip"></div>
+
+      <section class="report-card" aria-labelledby="report-title">
+        <div class="report-head">
+          <div>
+            <h2 id="report-title">Download PDF report</h2>
+            <p>
+              One report model powers every action below. It contains the seed, all generator
+              parameters, stream statistics, price and adaptation charts, regime stats and recent
+              generated bars — computed from this exact stream, never a screenshot.
+            </p>
+          </div>
+          <div class="report-stamp" id="report-stamp"></div>
+        </div>
+        <div id="report-actions"></div>
+        <div class="report-facts" id="report-facts"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="footer">
+    DAFE Charts · Adaptive Synthetic Information Stream · generated data, not a historical record · informational only, not financial advice.
+  </div>
+
+</body>
+</html>
