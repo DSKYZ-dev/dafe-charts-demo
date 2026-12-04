@@ -703,6 +703,16 @@
       background: rgba(8,8,20,0.95); color: rgba(255,255,255,0.85);
     }
     #vp-settings-panel span { min-width: 34px; text-align: right; color: rgba(255,255,255,0.5); }
+    #vp-settings-body .vp-section-label {
+      font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase;
+      color: rgba(180,140,255,0.55); padding-top: 8px; margin-top: 2px;
+      border-top: 1px solid rgba(180,140,255,0.09);
+    }
+    #vp-settings-body .vp-section-label:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    #vp-settings-body .vp-hint {
+      font-size: 9px; color: rgba(255,255,255,0.34); margin-top: -7px;
+      line-height: 1.35; white-space: normal;
+    }
     #vp-settings-close-btn {
       margin-top: 4px;
       padding: 8px; border-radius: 6px;
@@ -983,7 +993,7 @@
       to   { opacity: 0.95; transform: scale(1.08); }
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-DZO15htb.js"></script>
+  <script type="module" crossorigin src="./assets/main-BYGU5lmJ.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/report-kit-Tffxehzd.js">
   <link rel="stylesheet" crossorigin href="./assets/main-Dk2vWCZ-.css">
 </head>
@@ -1009,6 +1019,7 @@
       <button id="vp-settings-close" title="Close">✕</button>
     </div>
     <div id="vp-settings-body">
+      <div class="vp-section-label">Placement</div>
       <label>Bar View
         <select id="vp-bar-view">
           <option value="2D">2D</option>
@@ -1017,13 +1028,12 @@
       </label>
       <label>Mode
         <select id="vp-mode">
-          <option value="2D-Side">2D Side</option>
-          <option value="2D-Per-Bar">2D Per-Bar</option>
-          <option value="3D-Extrude">3D Extrude (Isometric)</option>
-          <option value="3D-Standard">3D Standard</option>
-          <option value="3D-Heatmap">3D Heatmap</option>
+          <option value="2D-Side">Side</option>
+          <option value="2D-Per-Bar">Per-Bar</option>
+          <option value="3D-Extrude">Depth</option>
         </select>
       </label>
+      <div class="vp-hint" id="vp-mode-hint">One profile in the axis gutter</div>
       <label id="vp-engine-row">Visual Engine
         <select id="vp-engine">
           <option value="3D-Depth">3D Depth</option>
@@ -1037,9 +1047,21 @@
         </select>
       </label>
       <label class="vp-check vp-vpi-row" title="Per-bar volume-imbalance voxels — the signature VPI look">
-        <input type="checkbox" id="vpi-enabled" checked>
+        <input type="checkbox" id="vpi-enabled">
         <span class="vp-vpi-label">VPI <small>per-bar volume</small></span>
       </label>
+
+      <div class="vp-section-label">Shape</div>
+      <label>Style
+        <select id="vp-style">
+          <option value="bars">Bars</option>
+          <option value="split">Split</option>
+          <option value="heat">Heat</option>
+          <option value="delta">Delta</option>
+          <option value="contour">Contour</option>
+        </select>
+      </label>
+      <div class="vp-hint" id="vp-style-hint">Volume histogram</div>
       <label>Profile Width
         <input type="range" id="vp-width" min="10" max="150" step="5">
         <span id="vp-width-val"></span>
@@ -1064,9 +1086,11 @@
           <option value="Volcanic">Volcanic</option>
         </select>
       </label>
+      <div class="vp-section-label">Overlays</div>
       <label class="vp-check"><input type="checkbox" id="vp-show-va"> Show Value Area</label>
       <label class="vp-check"><input type="checkbox" id="vp-show-delta"> Show Delta</label>
       <label class="vp-check"><input type="checkbox" id="vp-show-nodes"> Show Nodes</label>
+      <label class="vp-check" title="A dashed rail from the POC of the first half of the window to the current POC — direction, not just location"><input type="checkbox" id="vp-poc-trail"> POC migration</label>
       <button id="vp-settings-close-btn">Close</button>
     </div>
   </div>
@@ -1690,6 +1714,7 @@
             <div class="controls-row"><span class="controls-key">Backtest</span><button id="os-open-backtest" class="controls-btn" data-controls-close title="Backtest Studio — equity surface, risk metrics and trade replay">⏱ Backtest</button></div>
             <div class="controls-row"><span class="controls-key">Optimize</span><button id="os-open-optimize" class="controls-btn" data-controls-close title="Optimizer Lab — combinatorial parameter search and 3D score landscape">🎯 Optimize</button></div>
             <div class="controls-row"><span class="controls-key">ML Labs</span><button id="os-open-ml-lab" class="controls-btn" data-controls-close title="ML Labs — supervised models, RL policies and inference visuals">🧠 ML Labs</button></div>
+            <div class="controls-row"><span class="controls-key">Regime Lab</span><button id="os-open-regime-lab" class="controls-btn" data-controls-close title="Regime Detection Lab — build, fit, evaluate and ship custom market-state models">◈ Regime Lab</button></div>
             <div class="controls-row"><span class="controls-key">Synthetic</span><button id="os-open-synthetic" class="controls-btn" data-controls-close title="Synthetic Information Lab — adaptive generated data, every parameter tunable, PDF report">🧪 Synthetic</button></div>
             <div class="controls-row"><span class="controls-key">Performance</span><button id="os-open-performance" class="controls-btn" data-controls-close title="Performance & Review — metrics, statistics, advisor review and PDF/email reports">📊 Performance</button></div>
             <div class="controls-row"><span class="controls-key">Alerts</span><button id="os-open-alerts" class="controls-btn" data-controls-close title="Signal Alerts — firing history with fire-time variable provenance">🔔 Alerts</button></div>
