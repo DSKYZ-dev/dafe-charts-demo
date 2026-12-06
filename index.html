@@ -54,6 +54,13 @@
     #secondary-canvas { width: 100%; height: 120px; flex-shrink: 0; display: block; cursor: grab; border-top: 1px solid rgba(180, 140, 255, 0.12); }
     #secondary-canvas:active { cursor: grabbing; }
 
+    /* The range skin shared by the Scene Editor and the Master Sensitivity
+       slider. One class means the two controls cannot drift apart. */
+    .dafe-range {
+      flex: 1 1 auto; min-width: 0; width: 100%; margin: 0;
+      cursor: pointer; background: transparent;
+    }
+
     #draw-rail {
       position: fixed; left: 12px; top: 38px; /* screen edge; main.ts placeLeftColumn stacks it under the Active Signal Models box */
       transform: none; z-index: 100;
@@ -83,8 +90,24 @@
       border: 1px solid rgba(180, 140, 255, 0.12);
       border-radius: 10px; padding: 6px 20px;
       backdrop-filter: blur(12px);
+      /* The bar is a viewport-bounded flex row: on a desktop it lays every
+         control out on one line, and when the window cannot fit that line it
+         wraps instead of leaking past its own background. The width cap also
+         reserves the bottom-right FAB's column so the two never overlap. */
       flex-wrap: wrap; justify-content: center;
-      max-width: 92vw;
+      width: max-content;
+      max-width: calc(100vw - 164px);
+      min-width: 0;
+    }
+    /* Compact the same row before it needs a second line. */
+    @media (max-width: 1050px) {
+      #toolbar { gap: 4px; padding: 5px 10px; }
+      #toolbar .sep { display: none; }
+      #symbol-input { width: 122px; }
+      #data-status { max-width: 84px; }
+    }
+    @media (max-width: 760px) {
+      #symbol-input { width: 104px; }
     }
     #toolbar-resize-handle {
       position: absolute; top: 0; right: 2px; bottom: 0;
@@ -120,11 +143,46 @@
     #toolbar .label {
       color: rgba(255,255,255,0.25); font-size: 11px;
     }
-    #toolbar .dafe-wordmark {
-      color: #00ff88 !important;
-      font-weight: 900 !important;
-      letter-spacing: 0.14em;
-      text-shadow: 0 0 12px rgba(0,255,136,0.28);
+    /* ─── Main menu brand ────────────────────────────────────────────
+       DAFE and its field-guide coin are one unit cut from the same gold
+       material. The unit (brand + collapse handle) survives every collapse,
+       so the floating tab still reads as DAFE Charts and still has its
+       manual one click away. */
+    #dafe-brand {
+      display: flex; align-items: center; gap: 7px;
+      padding: 3px 9px 3px 10px; margin-right: 2px;
+      border: 1px solid rgba(255,212,59,0.34); border-radius: 8px;
+      background:
+        radial-gradient(120% 150% at 0% 0%, rgba(255,212,59,0.16), transparent 62%),
+        linear-gradient(180deg, rgba(255,212,59,0.07), rgba(255,212,59,0.015)),
+        rgba(9,10,20,0.6);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 0 14px rgba(255,212,59,0.07);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #dafe-brand:hover { border-color: rgba(255,212,59,0.55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 0 18px rgba(255,212,59,0.14); }
+    #dafe-brand .dafe-wordmark {
+      color: #00ff88 !important; font-weight: 900 !important;
+      letter-spacing: 0.16em;
+      text-shadow: 0 0 10px rgba(0,255,136,0.45), 0 0 22px rgba(0,255,136,0.2);
+    }
+    #dafe-brand .dafe-brand-rule {
+      color: rgba(255,212,59,0.34); font-size: 11px; line-height: 1; font-weight: 300;
+    }
+    /* Fixed-size host: the coin mounts into the same 18px box on every load,
+       so DAFE, the coin and the rule never reflow while the app starts. */
+    #dafe-brand-info { display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; flex: 0 0 18px; }
+    #dafe-brand-info .dafe-info-slot { margin: 0 !important; }
+    #dafe-brand .dafe-brand-rule { display: inline-block; width: 5px; text-align: center; }
+    #toolbar.collapsed {
+      padding: 3px 5px 3px 3px; gap: 5px; justify-content: flex-start;
+      border-radius: 999px;
+    }
+    #toolbar.collapsed #dafe-brand { margin-right: 0; }
+    #toolbar #toolbar-collapse {
+      width: 24px; height: 24px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 6px; font-size: 10px; line-height: 1;
     }
     .key-hint { font-size: 9px; color: rgba(255,255,255,0.2); margin-left: 3px; }
 
@@ -154,8 +212,39 @@
       text-transform: uppercase;
     }
     #symbol-input:focus { border-color: rgba(180,140,255,0.5); }
-    #symbol-dropdown { bottom: 100%; margin-bottom: 2px; }
-    #symbol-dropdown .sym-item:hover { background: rgba(0,204,255,0.08) !important; }
+    /* Same box as the themed action-bar menus (select-menu.ts). The element
+       carries inline geometry in the markup, so the skin is asserted here. */
+    #symbol-dropdown {
+      bottom: 100%; margin-bottom: 4px;
+      background: rgba(9,11,20,0.985) !important;
+      border: 1px solid rgba(124,232,255,0.24) !important;
+      border-radius: 9px !important; padding: 4px !important;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.62), 0 0 0 1px rgba(0,0,0,0.35) inset !important;
+      backdrop-filter: blur(14px);
+    }
+    #symbol-dropdown .sym-item { border-radius: 6px; }
+    #symbol-dropdown .sym-item:hover { background: rgba(124,232,255,0.1) !important; }
+    /* The search always shows the whole instrument universe; in the demo the
+       instruments outside the curated three read as locked, not missing. */
+    #symbol-dropdown .sym-head {
+      position: sticky; top: 0; z-index: 1;
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 4px 10px;
+      font: 700 8px/1.4 ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,212,59,0.62);
+      border-bottom: 1px solid rgba(255,212,59,0.14);
+      background: rgba(12,13,26,0.99);
+    }
+    #symbol-dropdown .sym-item.locked { filter: saturate(0.35); }
+    #symbol-dropdown .sym-item.locked:hover { background: rgba(255,255,255,0.03) !important; }
+    #symbol-dropdown .sym-item > span:nth-child(2) {
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #symbol-dropdown .sym-lock {
+      flex: 0 0 auto; align-self: center;
+      font: 700 7.5px/1 ui-monospace, monospace; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+    }
     #load-data-btn:hover { background: rgba(0,204,255,0.2); }
     #data-status.judge { color: rgba(127,214,255,0.8); }
     #data-status {
@@ -194,13 +283,13 @@
       box-shadow: 0 0 calc(18px * var(--glow-vis)) color-mix(in srgb, var(--dafe-glow) calc(45% * var(--glow-vis)), transparent) !important;
     }
     /* Every dashboard/panel converts to the theme color at the chosen
-       brightness: trading, news, settings, visual editor, regime ribbon,
+       brightness: trading, news, settings, scene editor, regime ribbon,
        OakScript editor, dashboard widget, active signal models, model inputs,
        and all editor sub-windows/modals. */
     body.glow-sync #trading-panel, body.glow-sync #news-box, body.glow-sync #visual-editor-panel,
     body.glow-sync #settings-panel, body.glow-sync #vp-settings-panel, body.glow-sync #widgets-menu,
     body.glow-sync #oakscript-editor, body.glow-sync #dafe-dashboard, body.glow-sync #indicator-list,
-    body.glow-sync #age-inputs-panel, body.glow-sync #oakscript-docs, body.glow-sync #oakscript-images,
+    body.glow-sync #age-inputs-panel, body.glow-sync #oakscript-images,
     body.glow-sync #oakscript-backtest, body.glow-sync #oakscript-strategy-lab, body.glow-sync #oakscript-ml-lab,
     body.glow-sync #oakscript-alerts, body.glow-sync #oakguard-window, body.glow-sync .dafe-glow-window {
       border-color: color-mix(in srgb, var(--dafe-glow) 55%, transparent) !important;
@@ -210,6 +299,17 @@
        as the trading panel, always 30% lighter: 70% of its blur and colour
        strength (20px→14px, 30%→21%, 55%→38.5%) at whatever brightness the
        master slider is set to. */
+    /* Settings, the Regime Lab and the Guide used to keep a border colour of
+       their own, so they looked like a different theme whenever the glow
+       control moved. They now share the same border/brightness formula as
+       every other window: one interface, one colour. */
+    body.glow-sync #dafe-analysis-regime-lab,
+    body.glow-sync .gd-window {
+      border-color: color-mix(in srgb, var(--dafe-glow) 55%, transparent) !important;
+      box-shadow: 0 0 calc(20px * var(--glow-vis)) color-mix(in srgb, var(--dafe-glow) calc(30% * var(--glow-vis)), transparent), 0 24px 80px rgba(0,0,0,0.6) !important;
+    }
+    body.glow-sync .gd-window::after { opacity: 0.35; }
+
     body.glow-sync #draw-rail,
     body.glow-sync .window-dock-tab {
       border-color: color-mix(in srgb, var(--dafe-glow) calc(38.5% * var(--glow-vis)), transparent) !important;
@@ -300,6 +400,8 @@
       cursor: pointer; font-size: 14px; padding: 0 2px;
     }
     #advisor-close:hover { color: #fff; }
+    /* Advisor header: shared controls keep their own material. */
+    .advisor-header .wc-btn { color: rgba(214,232,255,.62); font-size: 10px; padding: 0; }
 
     .advisor-chart-context {
       padding: 8px 12px; border-bottom: 1px solid rgba(180,140,255,0.08);
@@ -470,11 +572,20 @@
       cursor: grab;
     }
     .trading-panel-header-buttons { display: flex; align-items: center; gap: 4px; }
+    /* The panel title is the mode switch: same typography in both states. */
     .trading-panel-title {
-      font-weight: 700; font-size: 11px;
-      color: rgba(0,204,255,0.8);
+      font: 800 9.5px/1.2 Inter, system-ui, sans-serif;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(0,204,255,0.82);
       display: flex; align-items: center; gap: 6px;
+      background: none; border: 0; padding: 0; margin: 0;
+      font-family: inherit; cursor: pointer;
+      transition: color .14s ease, text-shadow .14s ease;
     }
+    .trading-panel-title:hover { color: #d6f8ff; text-shadow: 0 0 10px rgba(0,204,255,0.35); }
+    .trading-panel-title:focus-visible { outline: 2px solid rgba(0,204,255,0.6); outline-offset: 2px; border-radius: 3px; }
+    .trading-panel-title[data-mode="model"] { color: #d8bcff; }
+    .trading-panel-title[data-mode="model"]:hover { color: #efe0ff; text-shadow: 0 0 10px rgba(180,140,255,0.4); }
     .trading-panel-collapse {
       width: 20px; height: 20px;
       border-radius: 4px; border: none;
@@ -486,20 +597,6 @@
 
     /* Manual ⇄ Model — the single header control that swaps the whole
        execution surface of the trading panel. */
-    .trading-mode-btn {
-      padding: 3px 10px; border-radius: 999px;
-      border: 1px solid rgba(0,204,255,0.35);
-      background: rgba(0,204,255,0.10); color: #8be9ff;
-      font: 700 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: 0.09em; text-transform: uppercase;
-      cursor: pointer; transition: all .15s ease; flex-shrink: 0;
-    }
-    .trading-mode-btn:hover { background: rgba(0,204,255,0.2); box-shadow: 0 0 12px rgba(0,204,255,0.25); color: #fff; }
-    .trading-mode-btn.model {
-      border-color: rgba(180,140,255,0.6); background: rgba(180,140,255,0.18); color: #d8bcff;
-      box-shadow: 0 0 14px rgba(180,140,255,0.28);
-    }
-    .trading-mode-btn.model:hover { background: rgba(180,140,255,0.3); }
 
     .trading-panel-body { padding: 12px; overflow-y: auto; max-height: calc(85vh - 44px); scrollbar-width: thin; scrollbar-color: rgba(0,204,255,0.25) transparent; }
     .trading-panel-body::-webkit-scrollbar { width: 6px; }
@@ -668,15 +765,11 @@
       border-bottom: 1px solid rgba(180,140,255,0.12);
       cursor: move; user-select: none;
     }
-    #vp-settings-header span {
-      color: #b48cff; font-weight: 600; font-size: 13px;
-      letter-spacing: 0.3px;
-    }
-    #vp-settings-header button {
+    #vp-settings-header button:not(.wc-btn) {
       background: none; border: none; color: rgba(255,255,255,0.35);
       cursor: pointer; font-size: 13px; padding: 2px 4px;
     }
-    #vp-settings-header button:hover { color: rgba(255,255,255,0.8); }
+    #vp-settings-header button:not(.wc-btn):hover { color: rgba(255,255,255,0.8); }
     #vp-settings-body {
       padding: 14px;
       display: flex; flex-direction: column; gap: 11px;
@@ -713,6 +806,14 @@
       font-size: 9px; color: rgba(255,255,255,0.34); margin-top: -7px;
       line-height: 1.35; white-space: normal;
     }
+    #vp-settings-body .vp-anchor-row { display: flex; gap: 6px; margin-top: -2px; }
+    #vp-settings-body .vp-mini-btn {
+      flex: 1; padding: 6px 8px; border-radius: 5px; cursor: pointer;
+      border: 1px solid rgba(180,140,255,0.22);
+      background: rgba(180,140,255,0.08); color: rgba(255,255,255,0.72);
+      font-size: 10px;
+    }
+    #vp-settings-body .vp-mini-btn:hover { background: rgba(180,140,255,0.16); }
     #vp-settings-close-btn {
       margin-top: 4px;
       padding: 8px; border-radius: 6px;
@@ -743,9 +844,8 @@
       border-bottom: 1px solid rgba(180,140,255,0.12);
       cursor: move;
     }
-    #settings-header span { color: #b48cff; font-weight: 700; font-size: 14px; }
-    #settings-header button { background:none; border:none; color:rgba(255,255,255,0.3); cursor:pointer; font-size:15px; }
-    #settings-header button:hover { color:#fff; }
+    #settings-header button:not(.wc-btn) { background:none; border:none; color:rgba(255,255,255,0.3); cursor:pointer; font-size:15px; }
+    #settings-header button:not(.wc-btn):hover { color:#fff; }
     #settings-body {
       padding: 16px; overflow-y: auto; display: flex;
       flex-direction: column; gap: 14px;
@@ -825,6 +925,43 @@
       box-shadow: 0 0 14px rgba(124,232,255,0.3);
     }
     .settings-section[hidden] { display: none !important; }
+    /* Settings → Guide: the master manual is an action, not a settings group,
+       so it sits above the focus rail and keeps the rail + parameters together. */
+    .settings-guide {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 9px 11px; border-radius: 9px; cursor: pointer; text-align: left;
+      border: 1px solid rgba(255, 212, 59, 0.38);
+      background:
+        radial-gradient(120% 160% at 0% 0%, rgba(255, 212, 59, 0.14), transparent 62%),
+        linear-gradient(95deg, rgba(255, 212, 59, 0.1), rgba(255, 212, 59, 0.02) 60%, transparent),
+        rgba(8, 11, 22, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 18px rgba(255, 212, 59, 0.05);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+      font-family: inherit;
+    }
+    .settings-guide:hover {
+      border-color: rgba(255, 212, 59, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 24px rgba(255, 212, 59, 0.18);
+      transform: translateY(-1px);
+    }
+    .settings-guide .sg-mark {
+      width: 27px; height: 27px; flex: 0 0 auto; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 34% 24%, #fffdf0, #ffed93 24%, #ffd43b 52%, #d7a011 78%, #8a5f04);
+      box-shadow: 0 2px 0 #6a4903, 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 212, 59, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+      color: #2b1a00; font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 16px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    .settings-guide .sg-copy { flex: 1; min-width: 0; }
+    .settings-guide .sg-copy b {
+      display: block; color: #ffe9a6; font: 800 10px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.16em; text-transform: uppercase;
+    }
+    .settings-guide .sg-copy small {
+      display: block; margin-top: 2px; color: rgba(255, 236, 190, 0.55); font-size: 9px; line-height: 1.35;
+    }
+    .settings-guide .sg-arrow { margin-left: auto; color: #ffd43b; font-size: 13px; }
+    body.glow-sync .settings-guide { border-color: color-mix(in srgb, var(--dafe-glow) 45%, #ffd43b); }
     .settings-subcard {
       border: 1px solid rgba(0,204,255,0.16);
       border-radius: 9px; padding: 10px;
@@ -932,13 +1069,11 @@
       border-bottom: 1px solid rgba(0,204,255,0.1);
       cursor: pointer;
     }
-    #news-header span { color: rgba(0,204,255,0.7); font-size: 11px; font-weight: 600; }
-    .news-header-buttons { display: flex; align-items: center; gap: 4px; }
-    #news-header button {
-      background: none; border: none; color: rgba(255,255,255,0.3);
-      cursor: pointer; font-size: 14px; padding: 0 2px;
+    #news-header .news-title {
+      color: rgba(0,204,255,0.72); font: 800 9.5px/1.2 Inter, system-ui, sans-serif;
+      letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
     }
-    #news-header button:hover { color: #fff; }
+    .news-header-buttons { display: flex; align-items: center; gap: 4px; }
     #news-body { flex: 1 1 auto; min-height: 40px; overflow-y: auto; }
     #news-list { font-size: 11px; color: rgba(255,255,255,0.5); }
     .news-item {
@@ -993,9 +1128,9 @@
       to   { opacity: 0.95; transform: scale(1.08); }
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-BYGU5lmJ.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/report-kit-Tffxehzd.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-Dk2vWCZ-.css">
+  <script type="module" crossorigin src="./assets/main-BcMfmDJ3.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/synthetic-stream-wlU4dzFX.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-CD1InvSV.css">
 </head>
 <body>
   <div id="dafe-boot" aria-hidden="true">
@@ -1015,7 +1150,7 @@
   <!-- Volume Profile Settings Panel -->
   <div id="vp-settings-panel">
     <div id="vp-settings-header">
-      <span>Volume Profile</span>
+      <span class="hud-head-title">Volume Profile &amp; Bars</span>
       <button id="vp-settings-close" title="Close">✕</button>
     </div>
     <div id="vp-settings-body">
@@ -1087,10 +1222,29 @@
         </select>
       </label>
       <div class="vp-section-label">Overlays</div>
+      <label class="vp-check" title="Classic volume histogram at the bottom of the 2D chart — one bar per candle, always the full visible range (Profile Lookback affects the profile only). Shows real feed volume only."><input type="checkbox" id="vp-show-volume"> Volume bars <small>(2D)</small></label>
+      <div class="vp-hint" id="vp-volume-hint" style="display:none">Volume bars draw in the 2D chart — switch Bar View to 2D to see them</div>
       <label class="vp-check"><input type="checkbox" id="vp-show-va"> Show Value Area</label>
       <label class="vp-check"><input type="checkbox" id="vp-show-delta"> Show Delta</label>
       <label class="vp-check"><input type="checkbox" id="vp-show-nodes"> Show Nodes</label>
       <label class="vp-check" title="A dashed rail from the POC of the first half of the window to the current POC — direction, not just location"><input type="checkbox" id="vp-poc-trail"> POC migration</label>
+      <div class="vp-section-label">Sessions</div>
+      <label class="vp-check" title="Every session gets its own histogram plus POC/VAH/VAL rails; the main profile always covers the full visible window"><input type="checkbox" id="vp-show-sessions"> Session composites</label>
+      <label class="vp-check" title="Untested session POCs stay dashed and bright until price trades through them"><input type="checkbox" id="vp-show-naked"> Naked POCs</label>
+      <div class="vp-hint" id="vp-sessions-hint" style="display:none">Session and developing overlays draw in 2D — switch Bar View to 2D</div>
+      <div class="vp-hint">Hover a bin for price, volume and buy/sell · click to pin the level</div>
+      <div class="vp-section-label">Developing value</div>
+      <label class="vp-check" title="POC / VAH / VAL as they stood at each bar — value moving through the window"><input type="checkbox" id="vp-show-developing"> Developing POC / VAH / VAL</label>
+      <div class="vp-section-label">Anchored VPVR</div>
+      <div class="vp-hint" id="vp-anchor-info">Alt-click a bar to anchor the profile</div>
+      <div class="vp-anchor-row">
+        <button type="button" class="vp-mini-btn" id="vp-anchor-set">Anchor at session open</button>
+        <button type="button" class="vp-mini-btn" id="vp-anchor-clear">Clear anchor</button>
+      </div>
+      <div class="vp-section-label">Profile alerts</div>
+      <label class="vp-check" title="Alert when the close enters the value area from outside"><input type="checkbox" id="vp-alert-va"> Close enters value area</label>
+      <label class="vp-check" title="Alert when a bar trades through the profile POC"><input type="checkbox" id="vp-alert-poc"> POC touched</label>
+      <label class="vp-check" title="Alert when a bar trades through an untested session POC"><input type="checkbox" id="vp-alert-naked"> Naked POC reclaimed</label>
       <button id="vp-settings-close-btn">Close</button>
     </div>
   </div>
@@ -1098,10 +1252,20 @@
   <!-- Settings Panel -->
   <div id="settings-panel">
     <div id="settings-header">
-      <span>Settings</span>
+      <span class="hud-head-title">Settings</span>
       <button id="settings-close" title="Close">✕</button>
     </div>
     <div id="settings-body">
+      <!-- The manual sits above the group rail so the rail and its parameter
+           screen stay together as one unit. -->
+      <button type="button" id="settings-guide" class="settings-guide" title="Open the DAFE Guide — every window, feature and workflow explained">
+        <span class="sg-mark" aria-hidden="true">i</span>
+        <span class="sg-copy">
+          <b>Guide</b>
+          <small>Every window, feature and workflow — the complete operator’s manual</small>
+        </span>
+        <span class="sg-arrow" aria-hidden="true">→</span>
+      </button>
       <nav class="settings-nav" id="settings-nav" aria-label="Settings groups">
         <button type="button" data-settings-group="account">Account</button>
         <button type="button" data-settings-group="ai">LLM Configuration</button>
@@ -1357,7 +1521,12 @@
       </div>
       <div class="settings-section" data-settings-group="display">
         <div class="settings-section-title">Display</div>
-        <label>Background
+        <label class="check-row" style="margin-top:8px;">
+          <input type="checkbox" id="set-guide-buttons" checked>
+          <span>Show the gold guide coins in window headers and the drawing rail</span>
+        </label>
+        <div style="color:rgba(255,255,255,0.3);font-size:9px;line-height:1.4;">Off removes only those coins: every window keeps A− A+ ⛶ − ✕, and the drawing rail keeps its tools. The guide stays available from Settings → Guide.</div>
+        <label>Background (upper chart)
           <select id="set-bg-viz">
             <option value="stars">Stars</option>
             <option value="particles">Particles</option>
@@ -1383,7 +1552,7 @@
           </select>
         </label>
         <div style="color:rgba(255,255,255,0.3);font-size:9px;line-height:1.4;">Buy/sell markers on the main chart and their 3D cones. Turn brightness down to calm an over-bright signal; offset sets how far markers sit from the bar (0 = on the bar). Size, offset and style apply to every model at once.</div>
-        <div class="settings-section-title" style="margin-top:10px;">3D Scene</div>
+        <div class="settings-section-title" style="margin-top:10px;">3D Scene — Upper Chart</div>
         <label>Scene exposure <span id="set-3d-exposure-val" style="color:#9be8ff;">1.45</span>
           <input type="range" id="set-3d-exposure" min="0.4" max="2.4" step="0.05" value="1.45" style="flex:1;accent-color:#6fd6ff;cursor:pointer;">
         </label>
@@ -1393,7 +1562,7 @@
         <label>Background brightness <span id="set-3d-bg-val" style="color:#9be8ff;">1.00</span>
           <input type="range" id="set-3d-bg" min="0" max="2.2" step="0.05" value="1" style="flex:1;accent-color:#6fd6ff;cursor:pointer;">
         </label>
-        <div style="color:rgba(255,255,255,0.3);font-size:9px;line-height:1.4;">Applies to the 3D main chart and the 3D lower deck together. Exposure lifts the whole scene; bar brightness targets the candles; background brightness changes the deep-space base.</div>
+        <div style="color:rgba(255,255,255,0.3);font-size:9px;line-height:1.4;">These three sliders edit the upper 3D chart. Open the Scene Editor to apply the same settings to the lower deck, or to target either pane. Exposure lifts the scene; bar brightness targets the candles; background brightness changes the deep-space base.</div>
         <div class="settings-section-title" style="margin-top:10px;">Interface Glow</div>
         <label class="check-row">
           <input type="checkbox" id="set-glow-enabled" checked>
@@ -1405,7 +1574,7 @@
         <label style="margin-top:6px;">Glow brightness <span id="glow-brightness-val" style="color:#9be8ff;">100%</span>
           <input type="range" id="set-glow-brightness" min="20" max="160" step="5" value="100" style="flex:1;accent-color:#6fd6ff;cursor:pointer;">
         </label>
-        <div style="color:rgba(255,255,255,0.3);font-size:9px;line-height:1.4;">Theme applies to: main menu, OakGuard, advisor, trading panel, news, settings sections, visual editor and dashboards. Brightness controls how visible the glow is everywhere.</div>
+        <div style="color:rgba(255,255,255,0.3);font-size:9px;line-height:1.4;">Theme applies to: main menu, OakGuard, advisor, trading panel, news, settings sections, scene editor and dashboards. Brightness controls how visible the glow is everywhere.</div>
       </div>
       <div class="settings-section" data-settings-group="utilities">
         <div class="settings-section-title">Utilities</div>
@@ -1441,7 +1610,7 @@
         <div class="hotkey-group-label">Chart &amp; Tools</div>
         <div class="hotkey-grid">
           <label>3D Mode <input type="text" id="hk-3d" value="Numpad0" class="hotkey-input" disabled title="Fixed numpad key"></label>
-          <label>Volume Profile <input type="text" id="hk-vp" value="Numpad1" class="hotkey-input" disabled title="Fixed numpad key"></label>
+          <label>Volume Profile &amp; Bars <input type="text" id="hk-vp" value="Numpad1" class="hotkey-input" disabled title="Fixed numpad key"></label>
           <label>Model Editor <input type="text" id="hk-oak" value="Numpad2" class="hotkey-input" disabled title="Fixed numpad key"></label>
           <label>Frame All <input type="text" id="hk-frame" value="Numpad3" class="hotkey-input" disabled title="Fixed numpad key"></label>
           <label>Trend Line <input type="text" id="hk-trend" value="Numpad4" class="hotkey-input" disabled title="Fixed numpad key"></label>
@@ -1472,11 +1641,8 @@
   <!-- News Box -->
   <div id="news-box">
     <div id="news-header">
-      <span>📰 News &amp; Events</span>
-      <div class="news-header-buttons">
-        <button id="news-toggle" title="Minimize">−</button>
-        <button id="news-close" title="Close">✕</button>
-      </div>
+      <span class="news-title">📰 News &amp; Events</span>
+      <div class="news-header-buttons" id="newsHeaderButtons"></div>
     </div>
     <div id="news-body">
       <div id="news-list" style="font-size:11px;color:rgba(255,255,255,0.5);padding:8px;text-align:center">Loading news...</div>
@@ -1534,12 +1700,8 @@
   <!-- Trading Panel -->
   <div id="trading-panel">
     <div class="trading-panel-header" id="tradingPanelHeader">
-      <span class="trading-panel-title">Trading</span>
-      <button class="trading-mode-btn" id="tradingModeToggle" type="button" title="Switch between manual order entry and signal-model execution">Manual</button>
-      <div class="trading-panel-header-buttons">
-        <button class="trading-panel-collapse" id="tradingPanelCollapse" title="Minimize">−</button>
-        <button class="trading-panel-collapse" id="tradingPanelClose" title="Close">✕</button>
-      </div>
+      <button class="trading-panel-title" id="tradingPanelTitle" type="button" title="Switch to signal-model automation">Trading</button>
+      <div class="trading-panel-header-buttons" id="tradingHeaderButtons"></div>
     </div>
     <div class="trading-panel-body" id="tradingPanelBody">
       <div id="tradingManualMode">
@@ -1629,7 +1791,12 @@
        menu collapse and settings. Everything else lives in Controls. -->
   <div id="toolbar">
     <div id="toolbar-resize-handle" title="Drag to resize toolbar width"></div>
-    <span class="label dafe-wordmark">DAFE</span>
+    <!-- DAFE and its field-guide coin are one brand unit: DAFE ⓘ | -->
+    <div id="dafe-brand" class="dafe-brand">
+      <span class="label dafe-wordmark">DAFE</span>
+      <span class="dafe-brand-rule" aria-hidden="true">|</span>
+      <span id="dafe-brand-info"></span>
+    </div>
     <div class="sep"></div>
 
     <!-- Symbol search -->
@@ -1704,7 +1871,7 @@
 
           <section class="controls-group">
             <div class="controls-group-label">VOLUME PROFILE</div>
-            <div class="controls-row"><span class="controls-key">Profile</span><button id="vp-toggle" class="controls-btn" data-controls-close title="Open the Volume Profile panel — 3D inputs, VPI and themes">VP 3D</button></div>
+            <div class="controls-row"><span class="controls-key">Profile</span><button id="vp-toggle" class="controls-btn" data-controls-close title="Open the Volume Profile & Bars panel — placement, profile, sessions, alerts">VP 3D</button></div>
             <p class="controls-note">3D inputs, VPI, value area and themes live inside the profile panel.</p>
           </section>
 
@@ -1744,7 +1911,7 @@
     </div>
 
     <button id="settings-toggle" title="Settings">⚙</button>
-    <button id="toolbar-collapse" title="Collapse toolbar">▲</button>
+    <button id="toolbar-collapse" title="Collapse the main menu to a floating tab" aria-expanded="true" aria-controls="toolbar">▴</button>
   </div>
 
 </body>
